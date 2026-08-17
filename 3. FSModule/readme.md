@@ -62,3 +62,4 @@ Here is a detailed breakdown of these core node:fs/promises file system operatio
 | unlink   | Delete a file      | Decrements the file's link count; removes the file when count hits 0. |
 | link     | Create a hard link | Creates a second path pointing to the exact same inode/data on disk.  |
 | symlink  | Create a soft link | Creates a shortcut file containing the path string to a target.       |
+

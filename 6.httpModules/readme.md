@@ -11,6 +11,8 @@ global dependency - use it in any project
 npm install -g <packageName>
 sudo npm install -g <packageName>
 
+for developer dependency
+sudo npm install -D
 npm init -y
 npm i loadash
 npm i bootstrap
@@ -27,3 +29,5 @@ npm i bootstrap
 | 403  | Forbidden             |
 | 404  | Not Found             |
 | 500  | Internal Server Error |
+
+
