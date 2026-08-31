@@ -1,2 +1,4 @@
-6.httpModules/node_modules
+6.httpModules/node_modules/
 6.httpModules/big.txt
+7.RouteUsingHttp/node_modules/
+8.GraphQL/server/node_modules/
