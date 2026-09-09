@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreshCart Grocery</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Grocery Navigation Bar -->
+    <nav class="navbar">
+      <a href="#" class="nav-brand">
+        <span class="brand-icon">🥦</span>
+        FreshCart
+      </a>
+
+      <div class="nav-search">
+        <input
+          type="text"
+          placeholder="Search fresh fruits, dairy, veggies..."
+        />
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="#" class="active">All Items</a></li>
+        <li><a href="#">Produce</a></li>
+        <li><a href="#">Dairy</a></li>
+        <li><a href="#">Bakery</a></li>
+        <li>
+          <button class="cart-btn" id="checkoutBtn">
+            🛒 Cart <span class="cart-count" id="cartCount">0</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Store Content -->
+    <main class="container">
+      <section class="hero-banner">
+        <h1>Farm-Fresh Essentials Delivered</h1>
+        <p>
+          Locally sourced vegetables, organic dairy, and baked goods delivered
+          to your door.
+        </p>
+      </section>
+
+      <h2 class="section-title">Available Products</h2>
+
+      <!-- Dynamic Product Cards injected via Express GET -->
+      <div class="products-grid" id="productGrid">
+        <p>Loading market products...</p>
+      </div>
+
+      <!-- Live Order Sync (Express POST) -->
+      <section class="checkout-panel">
+        <h3>Checkout Status</h3>
+        <p>
+          Click items to add to your cart, then click the cart button to
+          simulate an order submission to Express.
+        </p>
+        <pre id="orderStatus">// Awaiting cart items...</pre>
+      </section>
+    </main>
+
+    <script>
+      const cart = [];
+      const cartCountEl = document.getElementById("cartCount");
+      const productGrid = document.getElementById("productGrid");
+      const orderStatusEl = document.getElementById("orderStatus");
+
+      // 1. Fetch products from Express API
+      async function loadProducts() {
+        try {
+          const res = await fetch("/api/groceries");
+          const products = await res.json();
+
+          productGrid.innerHTML = products
+            .map(
+              (item) => `
+          <div class="product-card">
+            <div>
+              <div class="product-emoji">${item.emoji}</div>
+              <span class="product-category">${item.category}</span>
+              <h4 class="product-title">${item.name}</h4>
+            </div>
+            <div class="product-footer">
+              <span class="product-price">$${item.price.toFixed(2)}</span>
+              <button class="btn-add" onclick="addToCart('${item.name}', ${item.price})">Add</button>
+            </div>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          productGrid.innerHTML =
+            "<p>Unable to load groceries from server.</p>";
+        }
+      }
+
+      // 2. Add to Cart
+      function addToCart(name, price) {
+        cart.push({ name, price });
+        cartCountEl.textContent = cart.length;
+      }
+
+      // 3. Post Cart order to Express API
+      document
+        .getElementById("checkoutBtn")
+        .addEventListener("click", async () => {
+          if (cart.length === 0) {
+            orderStatusEl.textContent =
+              "Your cart is empty! Add some items first.";
+            return;
+          }
+
+          orderStatusEl.textContent = "Submitting order to server...";
+
+          try {
+            const res = await fetch("/api/order", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                items: cart,
+                total: cart.reduce((sum, item) => sum + item.price, 0),
+                createdAt: new Date().toISOString(),
+              }),
+            });
+
+            const confirmation = await res.json();
+            orderStatusEl.textContent = JSON.stringify(confirmation, null, 2);
+            cart.length = 0; // Clear cart after placing order
+            cartCountEl.textContent = 0;
+          } catch (err) {
+            orderStatusEl.textContent = "Checkout failed: " + err.message;
+          }
+        });
+
+      loadProducts();
+    </script>
+  </body>
+</html>
