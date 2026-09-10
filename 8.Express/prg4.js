@@ -20,6 +20,27 @@ app.get("/api/v1/products", (req, res) => {
 //   res.status(200).send(product);
 // });
 
+//Query string
+// hacker news algolia api
+// query string should be before all dynamic url
+// http://localhost:3000/api/v1/products/query?search=m&limit=5
+app.get("/api/v1/products/query", (req, res) => {
+  console.log(req.query);
+  const { search, limit } = req.query;
+  let sortedProduct = [...products];
+  if (search)
+    sortedProduct = sortedProduct.filter((product) =>
+      product.name.toLowerCase().startsWith(search),
+    );
+
+  if (limit) sortedProduct = sortedProduct.slice(0, Number(limit));
+  if (sortedProduct.length < 1) {
+    res
+      .status(200)
+      .json({ success: true, data: [], msg: "No product matched your search" });
+  } else res.status(200).send(sortedProduct);
+});
+
 app.get("/api/v1/products/:pid", (req, res) => {
   const { pid } = req.params;
 
@@ -27,6 +48,12 @@ app.get("/api/v1/products/:pid", (req, res) => {
   if (!product)
     res.status(404).send({ msg: `Product not exists with id ${pid}` });
   res.status(200).send(product);
+});
+
+app.get("/api/v1/products/:pid/review/:revid", (req, res) => {
+  const { pid, revid } = req.params;
+  console.log(pid, revid);
+  res.send({ pid, revid });
 });
 
 app.use((req, res) => {
