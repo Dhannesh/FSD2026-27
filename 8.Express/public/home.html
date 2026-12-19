@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Express.js + Node.js Demo</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 0 20px;
+        line-height: 1.5;
+        color: #333;
+      }
+      .card {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        background: #fafafa;
+      }
+      button {
+        background: #0284c7;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button:hover {
+        background: #0369a1;
+      }
+      input {
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        margin-right: 8px;
+      }
+      pre {
+        background: #0f172a;
+        color: #38bdf8;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Node.js + Express Client Demo</h1>
+
+    <!-- Demo 1: GET Request -->
+    <div class="card">
+      <h3>1. Test GET Request</h3>
+      <p>Fetches a JSON message from Express (<code>/api/message</code>).</p>
+      <button id="btnGet">Send GET Request</button>
+      <pre id="getResponse">Awaiting action...</pre>
+    </div>
+
+    <!-- Demo 2: POST Request -->
+    <div class="card">
+      <h3>2. Test POST Request</h3>
+      <p>Sends payload data to Express (<code>/api/echo</code>).</p>
+      <input
+        type="text"
+        id="userInput"
+        placeholder="Type something..."
+        value="Hello Express!"
+      />
+      <button id="btnPost">Send POST Request</button>
+      <pre id="postResponse">Awaiting action...</pre>
+    </div>
+
+    <script>
+      // 1. Handling the GET request
+      document.getElementById("btnGet").addEventListener("click", async () => {
+        const output = document.getElementById("getResponse");
+        output.textContent = "Loading...";
+        try {
+          const res = await fetch("/api/message");
+          const data = await res.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          output.textContent = "Error: " + err.message;
+        }
+      });
+
+      // 2. Handling the POST request
+      document.getElementById("btnPost").addEventListener("click", async () => {
+        const output = document.getElementById("postResponse");
+        const input = document.getElementById("userInput").value;
+        output.textContent = "Sending...";
+
+        try {
+          const res = await fetch("/api/echo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: input, timestamp: Date.now() }),
+          });
+          const data = await res.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          output.textContent = "Error: " + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>
