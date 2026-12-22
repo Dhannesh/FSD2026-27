@@ -1,38 +1,25 @@
-import { useEffect, useState } from "react";
+import { Suspense, use } from "react";
 import { Users, GraduationCap, Database } from "lucide-react";
 import { Link } from "react-router";
 
 import { getStudents } from "../services/student.service";
 
-function Dashboard() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+// Fetch data outside the component
+const studentsPromise = getStudents();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getStudents();
-        setStudents(data);
-      } catch (error) {
-        console.error(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+function DashboardContent({ studentsPromise }) {
+  const students = use(studentsPromise);
 
   const stats = [
     {
       title: "Total Students",
-      value: loading ? "..." : students.length,
+      value: students.length,
       icon: Users,
       color: "bg-blue-100 text-blue-600",
     },
     {
       title: "Branches",
-      value: loading ? "..." : new Set(students.map((s) => s.branch)).size,
+      value: new Set(students.map((s) => s.branch)).size,
       icon: GraduationCap,
       color: "bg-purple-100 text-purple-600",
     },
@@ -45,7 +32,7 @@ function Dashboard() {
   ];
 
   return (
-    <div>
+    <>
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-800">Dashboard</h1>
 
@@ -95,7 +82,29 @@ function Dashboard() {
           Manage Students
         </Link>
       </div>
+    </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="mb-8 h-8 w-48 rounded bg-slate-200" />
+
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {[1, 2, 3].map((item) => (
+          <div key={item} className="h-32 rounded-xl bg-slate-200" />
+        ))}
+      </div>
     </div>
+  );
+}
+
+function Dashboard() {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent studentsPromise={studentsPromise} />
+    </Suspense>
   );
 }
 

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 
 import StudentForm from "../components/StudentForm";
 import { createStudent } from "../services/student.service";
@@ -7,22 +6,10 @@ import { createStudent } from "../services/student.service";
 function AddStudent() {
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
   const handleSubmit = async (studentData) => {
-    try {
-      setLoading(true);
-      setError("");
+    await createStudent(studentData);
 
-      await createStudent(studentData);
-
-      navigate("/students");
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
+    navigate("/students");
   };
 
   return (
@@ -42,13 +29,7 @@ function AddStudent() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        {error && (
-          <p className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-            {error}
-          </p>
-        )}
-
-        <StudentForm onSubmit={handleSubmit} loading={loading} />
+        <StudentForm onSubmit={handleSubmit} />
       </div>
     </div>
   );
