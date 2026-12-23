@@ -5,6 +5,8 @@ GraphQL is a query language that provides more flexibility and control over data
 - GraphQL is a Query Language
 - Alternative to using a REST API
 
+It was developed by Facebook (now Meta) and open-sourced in 2015.
+
 ## Rest API Problems
 
 - <b>Over fetching </b>: Getting back more data than we need
@@ -19,104 +21,251 @@ GraphQL is a query language that provides more flexibility and control over data
   https://jsonplaceholder.typicode.com/todos/
   https://jsonplaceholder.typicode.com/users/1
 
-## Solution
+In REST, different endpoints are commonly used for different resources and operations.
 
-GraphQL -> client specify data
-
-```
-todos{
-title, id
-}
-```
-
-GraphQL makes nested query
+In GraphQL, you generally use a single endpoint:
 
 ```
-todos{
-title,
-user{
+http://localhost:4000/
+```
+
+## Three important GraphQL operations
+
+### 1. Query : Read data
+
+```
+query {
+  students {
     name
-    }
-}
-```
-
-https://www.apollographql.com/
-npm i express, nodemon
-npm install @apollo/server graphql
-npm i cors
-npm i @as-integrations/express5
-
-## Defining simple types
-
-```
-type Person {
-  name:String!
-  age: Int!
-  posts: [Post!]!
-}
-
-type Post {
-  title: String!
-  author: Person!
-}
-
-```
-
-## Root Types
-
-### 1. type Query
-
-```
-type Query {
-  allPersons (last:Int): [Person!]!
-  allPosts(last:Int) : [Post!]!
-}
-```
-
-### 2. type Mutation -> Creating, updating and deleting
-
-```
-type Mutation {
-  createPerson(name:String!, age:String!): Person!
-  updatePerson(id:ID!, name:String!, age:String!): Person!
-  deletePerson(id:ID!):Person!
-}
-```
-
-### 3. type Subscription
-
-```
-  type Subscription {
-    newPerson: Person!
-    updatedPerson: Person!
-    deletedPerson: Person!
-    newPost: Post!
-    updatedPost: Post!
-    deletedPost: Post!
-
+    email
   }
+}
 ```
 
-## Resolver Functions
+### 2. Mutation : insert, update or delete data
 
-1. GraphQL queries/mutations consist of set of fields
-2. GraphQL server has one resolver function per field
-3. The purpose of each resolver is to retrive the data for its corresponding field
+```
+mutation {
+  addStudent(
+    name: "Rahul"
+    email: "rahul@gmail.com"
+    rollNumber: "CS101"
+  ) {
+    id
+    name
+  }
+}
+```
 
-## GraphQL Clients
+### 3. Subscription : receive real-time updates
 
-1. GraphQL is greate for frontend developers as data fetching complexity can be pushed to the server side
-2. client doesn't care where data is coming from
-3. opportunity for new abstractions on the frontend
+```
+subscription {
+  studentAdded {
+    id
+    name
+  }
+}
+```
 
-### Imperative data fetching
+Subscriptions are useful for applications such as live notifications, chat applications and real-time dashboards. They commonly use WebSocket-based transports.
 
-1. construct and send HTTP request (eg. with fetch/axios in javascript)
-2. receive and parse server response
-3. store data locally
-4. display information in the UI
+## Important GraphQL concepts
 
-### Declarative data fetching
+### A. Schema
 
-1. describe data requirement
-2. display information in the UI
+A schema defines what data is available and what operations clients can perform.
+
+```
+type Student {
+  id: ID!
+  name: String!
+  email: String!
+  rollNumber: String!
+}
+```
+
+### B. Types
+
+GraphQL has built-in scalar types:
+
+- Int
+- Float
+- String
+- Boolean
+- ID
+
+### C. Resolvers
+
+Resolvers are JavaScript functions responsible for providing the data requested by a GraphQL query.
+
+```
+const resolvers = {
+  Query: {
+    students: () => students,
+  },
+};
+```
+
+Here, students is the resolver function that returns the student records.
+
+### D. Non-null operator (!)
+
+```
+name: String!
+```
+
+The exclamation mark means the field cannot be null.
+
+## Build GraphQL Server
+
+`npm install @apollo/server graphql`
+
+### app.js
+
+```
+import { ApolloServer } from "@apollo/server";
+import { startStandaloneServer } from "@apollo/server/standalone";
+
+let students = [
+  {
+    id: "1",
+    name: "Rahul",
+    email: "rahul@gmail.com",
+    rollNumber: "CS101",
+  },
+  {
+    id: "2",
+    name: "Priya",
+    email: "priya@gmail.com",
+    rollNumber: "CS102",
+  },
+];
+const typeDefs = `#graphql
+
+  type Student {
+    id: ID!
+    name: String!
+    email: String!
+    rollNumber: String!
+  }
+
+  type Query {
+    students: [Student!]!
+    student(id: ID!): Student
+  }
+
+  type Mutation {
+    addStudent(
+      name: String!
+      email: String!
+      rollNumber: String!
+    ): Student!
+  }
+`;
+const resolvers = {
+  Query: {
+    students: () => students,
+
+    student: (_, args) => {
+      return students.find((student) => student.id === args.id);
+    },
+  },
+
+  Mutation: {
+    addStudent: (_, args) => {
+      const newStudent = {
+        id: String(students.length + 1),
+        name: args.name,
+        email: args.email,
+        rollNumber: args.rollNumber,
+      };
+
+      students.push(newStudent);
+
+      return newStudent;
+    },
+  },
+};
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+});
+
+const { url } = await startStandaloneServer(server, {
+  listen: {
+    port: 4000,
+  },
+});
+
+console.log(`GraphQL Server ready at ${url}`);
+
+```
+
+### Let's understand the schema:
+
+- Student defines the structure of a student.
+- Query defines the read operations.
+- students returns a list of students.
+- student(id: ID!) returns one student.
+- Mutation defines operations that modify data.
+- addStudent adds a student.
+
+The notation \[Student!]! means the list itself cannot be null, and its elements cannot be null.
+
+### run the server
+
+`npm run dev` install nodemon
+
+Open the URL in your browser to access Apollo Sandbox and test your queries.
+
+### Execute your first Query
+
+```
+query {
+  students {
+    id
+    name
+    email
+  }
+}
+```
+
+### Execute a Mutation
+
+```
+mutation {
+  addStudent(
+    name: "Amit"
+    email: "amit@gmail.com"
+    rollNumber: "CS103"
+  ) {
+    id
+    name
+    email
+  }
+}
+```
+
+### GraphQL Variables
+
+```
+query GetStudent($studentId: ID!) {
+  student(id: $studentId) {
+    id
+    name
+    email
+  }
+}
+```
+
+In the Variables panel of Apollo Sandbox, enter:
+
+```
+{
+  "studentId": "1"
+}
+```
+
+This is useful when the values come dynamically from React forms or URL parameters.

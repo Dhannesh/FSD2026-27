@@ -1,52 +1,76 @@
-import express from "express";
 import { ApolloServer } from "@apollo/server";
-import { expressMiddleware } from "@as-integrations/express5";
-import cors from "cors";
+import { startStandaloneServer } from "@apollo/server/standalone";
 
-const app = express();
-const typeDefs = `
-  type Todo {
+let students = [
+  {
+    id: "1",
+    name: "Rahul",
+    email: "rahul@gmail.com",
+    rollNumber: "CS101",
+  },
+  {
+    id: "2",
+    name: "Priya",
+    email: "priya@gmail.com",
+    rollNumber: "CS102",
+  },
+];
+const typeDefs = `#graphql
+
+  type Student {
     id: ID!
-    title: String!
-    completed: Boolean
+    name: String!
+    email: String!
+    rollNumber: String!
   }
 
   type Query {
-    getTodos: [Todo]
+    students: [Student!]!
+    student(id: ID!): Student
   }
 
   type Mutation {
-    addTodo(title: String!): Todo
+    addStudent(
+      name: String!
+      email: String!
+      rollNumber: String!
+    ): Student!
   }
 `;
-let todos = [
-  { id: "1", title: "Learn GraphQL", completed: false },
-  { id: "2", title: "Build API", completed: true },
-];
-
 const resolvers = {
   Query: {
-    getTodos: () => todos,
+    students: () => students,
+
+    student: (_, args) => {
+      return students.find((student) => student.id === args.id);
+    },
   },
+
   Mutation: {
-    addTodo: (_, { title }) => {
-      const newTodo = { id: String(todos.length + 1), title, completed: false };
-      todos.push(newTodo);
-      return newTodo;
+    addStudent: (_, args) => {
+      const newStudent = {
+        id: String(students.length + 1),
+        name: args.name,
+        email: args.email,
+        rollNumber: args.rollNumber,
+      };
+
+      students.push(newStudent);
+
+      return newStudent;
     },
   },
 };
+
 const server = new ApolloServer({
- typeDefs,
- resolvers
+  typeDefs,
+  resolvers,
 });
 
-const start = async () => {
-  await server.start();
-  app.use(express.json());
-  app.use(cors());
-  app.use("/graphql", expressMiddleware(server));
-  app.listen(5000, () => console.log("Server started"));
-};
+const { url } = await startStandaloneServer(server, {
+  listen: {
+    port: 4000,
+  },
+});
 
-start();
+console.log(`GraphQL Server ready at ${url}`);
